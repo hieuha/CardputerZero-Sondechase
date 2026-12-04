@@ -24,7 +24,7 @@ the screen shown does nothing.
 No keys of its own. The big number is the distance to the sonde; `Go` says which way to walk or drive in words
 (`Bear right, East`). The compass ring and `Go` turn green when the arrow to the sonde is within 15° of straight ahead.
 While a sonde is decoded, each frame ticks and blinks the red LED. If GPS drops out, distance and direction are
-measured from the device's last fix (yellow, `from last GPS`). Exact angles are on Info 2/2.
+measured from the device's last fix (yellow, `from last GPS`). Exact angles are on Info 2/3.
 
 ## Map (`5`)
 
@@ -33,6 +33,7 @@ measured from the device's last fix (yellow, `from last GPS`). Exact angles are 
 | `←` `→` `↑` `↓` | Pan; hold to keep moving. The map stops following (`free`) |
 | `Sym` + `T` (printed `+`) | Zoom in (up to `zoom_max`, default 18) |
 | `Sym` + `R` (printed `-`) | Zoom out (down to `zoom_min`, default 6) |
+| `-`, `=`, `+` (any keyboard, keypad too) | `-` zooms out, `=` and `+` zoom in: the same as the two rows above |
 | `C` | After panning: follow again as before. Otherwise cycle: both → device → sonde |
 | `V` | Simple / detailed map style |
 

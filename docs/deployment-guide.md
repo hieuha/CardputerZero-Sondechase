@@ -81,9 +81,9 @@ ctest --test-dir build --output-on-failure
 ```
 
 Notes:
-- `keys.c` and the tests include `<linux/input.h>`. The build fails on macOS; use a Debian or Ubuntu host or a
-  Linux container.
-- Verified on 2026-11-21 in `debian:trixie` (GCC 14.2.0): `test_core` reports **4582 checks, 0 failed**.
+- `keys.c` includes `<linux/input.h>` and `io.c` uses Linux socket flags (`SOCK_NONBLOCK`). The build fails on macOS;
+  use a Debian or Ubuntu host or a Linux container.
+- Verified on 2026-12-04 in `debian:trixie` (GCC 14.2.0): `test_core` reports **4583 checks, 0 failed**.
 - The same build prints no warnings (`-Wall -Wextra`), nor does the UI (`sc_render`, `sondechase`).
 - Also on 2026-11-20: the whole suite under AddressSanitizer + UndefinedBehaviorSanitizer + LeakSanitizer
   (`-fsanitize=address,undefined`) and under ThreadSanitizer (`-fsanitize=thread`) reports nothing; 300 000
@@ -155,7 +155,7 @@ Syntax rules, from `src/base.c`:
 | `cog_min_speed` | `1.5` | m/s above which the GPS course is used as heading |
 | `mag_enable` | `1` | Use the IIO magnetometer when the GPS course is not valid |
 | `mag_off_x`, `mag_off_y`, `mag_rot_deg`, `mag_flip_y` | `0`, `0`, `0`, `0` | Magnetometer calibration (hard-iron offsets, rotation, axis flip). Normally set in the app (Info, `K`), which writes them to `<data_dir>/compass.conf`; that file is read after the main config and wins |
-| `mag_off_z`, `mag_tilt`, `accel_axes` | `0`, `0`, `+x+y+z` | Tilt compensation: z hard-iron offset, on/off, and how the accelerometer's axes map to the magnetometer's (`-x+y-z` on the CardputerZero, which also gets `mag_flip_y = 1`). Set by the calibration's lean step; a `compass.conf` without them keeps the flat-only compass |
+| `mag_off_z`, `mag_tilt`, `accel_axes` | `0`, `0`, unset (`accel_axes` is written by the calibration) | Tilt compensation: z hard-iron offset, on/off, and how the accelerometer's axes map to the magnetometer's (`-x+y-z` on the CardputerZero, which also gets `mag_flip_y = 1`). Set by the calibration's lean step; a `compass.conf` without them keeps the flat-only compass |
 | `declination` | `0` | Magnetic declination, degrees east positive |
 | `ground_alt` | unset | Landing altitude AMSL. Unset: this device's GPS altitude |
 | `burst_alt` | `30000` | Assumed burst altitude while the sonde ascends, m |
@@ -267,7 +267,7 @@ Run these on the device, in order:
 |---|---|---|
 | 1 | `command -v curl gzip` | Two paths |
 | 2 | `timedatectl` | `System clock synchronized: yes` |
-| 3 | Set `sondehub_dev = 1` in `/etc/sondechase.conf`, then on Info 3/3 set a callsign (`E`) and turn upload on (`U`). Decode an RS41 with a GPS fix | The Server line shows `DEV (not stored)` (`DEV, chase live` once chase is on: `/listeners` has no dev flag). Within about `sondehub_rate_s` s the Frames box shows `HTTP 202 All checks passed however payload contained dev flag …`: that is the server's answer to a good dev batch (it never answers 200 to one, so the app does not show `OK` here). Any other message names the check that failed |
+| 3 | Set `sondehub_dev = 1` in `/etc/sondechase.conf`, then on Info 3/3 set a callsign (`E`) and turn upload on (`U`). Decode an RS41 with a GPS fix | The Server line shows `DEV (not stored)` (`DEV, chase live` once chase is on: `/listeners` has no dev flag). Within about `sondehub_rate_s` s the Frames box shows `HTTP 202` and the first 30 characters of the server's `error_message` text (`HTTP 202 All checks passed however payl`; the full sentence does not fit): that is the server's answer to a good dev batch (it never answers 200 to one, so the app does not show `OK` here). Any other message names the check that failed |
 | 4 | Turn chase on (`C`) with a GPS fix outdoors | Chase car shows `OK n s ago`. From another machine: `curl 'https://api.v2.sondehub.org/listeners/telemetry?uploader_callsign=<CS>_chase&duration=1h'` lists the device's positions |
 | 5 | Remove `sondehub_dev`, decode a flying sonde, and check it at `https://sondehub.org/<serial>` (the server has accepted the software name `SondeChase` since 2026-12-04) | The frames are stored and shown on the map |
 
@@ -371,8 +371,8 @@ All three run on `push` and `pull_request`. Badges for them are in both READMEs.
 ## Device checks
 
 Measured by the maintainer on a CardputerZero (Debian 13, RTL-SDR Blog V4 with R828D, sonde Y0532351 at 403.000 MHz),
-except the last three rows, measured on 2026-11-20 (HackRF One, the RTL-SDR V4 with sonde Y0310371, and the
-compass). The older RTL-SDR rows were not re-measured for this document.
+except the last four rows: the HackRF One, the RTL-SDR V4 with sonde Y0310371 and the compass (2026-11-20), and the
+GPS cap (2026-11-21). The older RTL-SDR rows were not re-measured for this document.
 
 | Check | Result |
 |---|---|
@@ -389,7 +389,7 @@ compass). The older RTL-SDR rows were not re-measured for this document.
 | GPS on the LoRa-1262 cap, 2026-11-21 | Silent on `/dev/ttyS0` until the EXT 5 V was on; then NMEA at 115200 baud (GPS, GLONASS, Galileo, BeiDou). With gpsd left as installed (no devices) and the 5 V off, the app, run as `pi`, switched the 5 V on, held `/dev/ttyS0` and showed `GPS 0/0` indoors. Outdoors it showed a 3D fix, `3D 15/19` (HDOP 1.2 from the raw NMEA). Quitting (SIGINT or SIGTERM) put the 5 V back off. The receiver reports `ANTENNA OPEN` even while it has a fix |
 | Compass calibration with the lean step, 2026-11-20 (about 20° inclination, 40 s recording while leaning) | Tilt-compensated heading 2.7° RMS up to 35° of lean (flat formula 12.3°), 7.0° at 35–50° (flat 27.8°) |
 
-Not yet checked on hardware: SondeHub upload and the chase car on the server (checks 3 to 5 above), chasing with GPS in the field, the proximity beeper in the field, burst
+Not yet checked on hardware: a stored SondeHub upload of a flying sonde and the chase car on the server (checks 4 and 5 above), chasing with GPS in the field, the proximity beeper in the field, burst
 detection and landing prediction on a real flight, AM and SSB on real signals, the simple map style and panning on
 the device, drawing speed with many map tiles, RS41 reception with a HackRF (see [issue #1](https://github.com/hieuha/CardputerZero-Sondechase/issues/1)). See
 [roadmap](./project-roadmap.md#known-gaps).
@@ -410,7 +410,7 @@ the device, drawing speed with many map tiles, RS41 reception with a HackRF (see
 | Map shows `No map stored for this area` | `tile_online = 0` and no tile on disk. Set `tile_online = 1` or add a pack |
 | No beeper or radio audio | `pacat` (`pulseaudio-utils`) missing, PipeWire not running, or `audio_enable = 0`. `M` mutes the beeper, frame tick and radio audio |
 | LED does not blink | `led_path` not writable by the app's user (the `input` group), or the path does not exist on this image |
-| `test_core` does not build on macOS | Needs Linux headers (`linux/input.h`). Build on Linux or in a container |
+| `test_core` does not build on macOS | Uses Linux-only APIs (`SOCK_NONBLOCK` in `io.c`, `<linux/input.h>` in `keys.c`). Build on Linux or in a container |
 | SondeHub: Info 3/3 shows `No network` | `curl` exit 6 or 7: the name did not resolve or the connection failed. Check the network and `sondehub_url`. The batch is dropped, not retried |
 | SondeHub: `Timeout` | No answer within 20 s (`--max-time 20`). Check the link |
 | SondeHub: `HTTP <code> <text>` | The server refused the request; `<text>` is its reply. The request and reply are in `<data_dir>/sondehub-tel.json` and `sondehub-tel.resp` (the chase car uses `sondehub-lis.*`) |

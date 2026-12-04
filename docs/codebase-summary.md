@@ -21,8 +21,8 @@ working tree and from the line counts below. Regenerate after large changes.
 | Language | C11, one application, plus two shell and Python helper groups |
 | Application | `sondechase` (CardputerZero, Debian 13 arm64), LVGL 9.5.0 UI |
 | Core | `sc_core`, no LVGL, unit-tested on Linux |
-| Source size | `src/` 6942 lines (`src/app.c` 654 the largest, `src/sc.h` 620) |
-| Tests | `tests/test_core.c` (1887 lines), 4582 checks, all passing (GCC 14.2, Debian trixie) |
+| Source size | `src/` 6945 lines (`src/app.c` 654 the largest, `src/sc.h` 622) |
+| Tests | `tests/test_core.c` (1890 lines), 4583 checks, all passing (GCC 14.2, Debian trixie) |
 | External programs run | `fsk_demod`, `rs41mod` (built from `radiosonde_auto_rx` v1.9.0), `pacat`, `curl`, `gzip` (SondeHub telemetry), `gpsd` (socket), or a serial GPS read directly |
 | Runtime libraries | `librtlsdr`, or `libhackrf` for a HackRF (loaded with `dlopen`), libc, libm, pthread |
 | License | GPL-3.0-or-later (see `LICENSE`) |
@@ -56,7 +56,7 @@ working tree and from the line counts below. Regenerate after large changes.
 
 | File | Lines | Entry points (examples) | Role |
 |---|---|---|---|
-| `src/sc.h` | 620 | all | Public types (`cfg_t`, `app_t`, `sonde_t`, `wind_t`, `radio_t`, `flight_t`, `tilefetch_t`, ...) and APIs |
+| `src/sc.h` | 622 | all | Public types (`cfg_t`, `app_t`, `sonde_t`, `wind_t`, `radio_t`, `flight_t`, `tilefetch_t`, ...) and APIs |
 | `src/main.c` | 92 | `main` | Startup, signals, main loop, hold-Esc quit |
 | `src/app.c` | 654 | `app_init`, `app_poll`, `app_tune`, `app_listen`, `app_scan`, `app_hunt`, `app_on_frame`, `app_sondehub_save`, `app_free` | Application state machine, receiver ownership, decoder pipeline, sweep, Scan hunt, frame handling, CSV and auto_rx logs, SondeHub settings file |
 | `src/base.c` | 454 | `cfg_load`, `cfg_defaults`, `callsign_clean`, `str_subst`, `sc_subst`, `fb_pick`, `lr_readline`, `proc_start_feed`, `js_num`, `js_str` | Config (with the SondeHub keys), callsign cleaning, text substitution for command templates, line reader, child process groups, flat-JSON reader |
@@ -80,7 +80,7 @@ working tree and from the line counts below. Regenerate after large changes.
 | `src/ui_map.c` | 290 | `p_map`, `map_pan`, `map_zoom_step`, `map_follow_next`, `map_style_toggle` | Map screen, decoded tile cache, pan, zoom, follow, style |
 | `src/ui_graph.c` | 168 | `p_skewt`, `p_flight` | Graph screens: Skew-T and flight profile |
 | `src/ui_radio.c` | 159 | `p_scan` | Radio screen: band overview, tuned spectrum, listening, decoding |
-| `src/ui_info.c` | 240 | `p_info`, `p_info_pos`, `p_info_sondehub`, `p_cal` | Info screens 1/3 to 3/3 (3/3 is SondeHub) and compass calibration |
+| `src/ui_info.c` | 241 | `p_info`, `p_info_pos`, `p_info_sondehub`, `p_cal` | Info screens 1/3 to 3/3 (3/3 is SondeHub) and compass calibration |
 | `src/ui_priv.h` | 81 | all of the above | Colours, shared UI state and prototypes for the UI files |
 | `src/ui.h` | 16 | `ui_init`, `ui_key`, `keys_*` | UI interface for `main.c`, `keys.c`, `tools/render.c` and the tests |
 
@@ -92,11 +92,11 @@ alert overlay and the "No SDR device found" screen stay in `ui.c` with the draw 
 
 | File | Lines | Role |
 |---|---|---|
-| `tests/test_core.c` | 1690 | Core checks: geodesy, ISA, prediction, sonde and gpsd parsers, heading, compass calibration and tilt compensation on simulated devices, config, framebuffer choice, spectrum, IQ ring, DSP, radio, sweep and hunt, tiles, flight, beeper, LED, child lifecycle |
+| `tests/test_core.c` | 1890 | Core checks: geodesy, ISA, prediction, sonde and gpsd parsers, heading, compass calibration and tilt compensation on simulated devices, config, framebuffer choice, spectrum, IQ ring, DSP, radio, sweep and hunt, tiles, flight, beeper, LED, child lifecycle |
 | `tests/fake_rtlsdr.c` | 60 | Stand-in `librtlsdr` shared library: 403.000 MHz carrier wherever it is tuned |
 | `tests/fake_hackrf.c` | 131 | Stand-in `libhackrf`: int8 transfers in real time, each with the frequency it began at; getters for rate, filter and gains |
 | `tests/fake_decoder.sh` | 11 | Stand-in decoder: prints rs41mod-style JSON lines and a non-JSON line |
-| `tools/render.c` | 226 | `sc_render`: headless UI on demo data, writes 320×170 PPM per screen |
+| `tools/render.c` | 242 | `sc_render`: headless UI on demo data, writes 320×170 PPM per screen |
 | `tools/validate_app_builder.py` | 77 | Store manifest check (stdlib only), run in CI |
 | `tools/prep_tiles.py` | 114 | Builds a preloaded tile pack from MBTiles or `z/x/y.png` (Pillow) |
 | `tools/make_icon.py` | 78 | Draws the app icon (Pillow) |
@@ -111,7 +111,7 @@ alert overlay and the "No SDR device found" screen stay in `ui.c` with the draw 
 | `cmake/radiosonde-decoders.cmake` | 45 | Downloads `radiosonde_auto_rx` v1.9.0 (SHA-256 pinned) and builds `rs41mod` and `fsk_demod` |
 | `cmake/toolchains/cp0-aarch64-linux-gnu.cmake` | - | Cross toolchain and BSP sysroot download |
 | `cmake/templates/app.desktop.in`, `conffiles.in` | - | Launcher entry and conffile templates |
-| `conf/sondechase.conf` | 70 | Shipped configuration |
+| `conf/sondechase.conf` | 83 | Shipped configuration |
 | `lv_conf.h` | 43 | LVGL build configuration |
 | `.github/workflows/tests.yml` | 15 | Core build and `ctest` on Ubuntu |
 | `.github/workflows/package.yml` | 18 | Native arm64 package on Debian 13, `ctest`, artifact |

@@ -99,7 +99,7 @@ Muốn tự build gói (trên máy hoặc cross-compile), xem [hướng dẫn de
 | Phím | Chức năng |
 |---|---|
 | `4` Track | La bàn HUD và khoảng cách tới sonde, kèm hướng cần đi viết bằng chữ (`Bear right, East`, `Straight ahead`), độ cao, hướng trôi, góc ngẩng để chĩa anten (`Elevation 37° above the horizon`, ẩn khi sonde đã rơi xuống đất) và điểm rơi dự đoán kèm thời gian còn lại (`in 7:38`, từ một giờ trở lên là `in 1h52`). Vòng la bàn và dòng `Go` chuyển xanh khi mũi tên lệch không quá 15° so với hướng đang đi. Khi mất GPS, khoảng cách và hướng tính từ vị trí GPS cuối cùng của máy (màu vàng, `from last GPS`). Khi sonde chưa có GPS fix: số hiệu, frame và pin. Mỗi frame kêu tít và nháy đèn đỏ |
-| `5` Map | Tile bản đồ, vị trí máy, sonde, đường bay, điểm rơi. Phím mũi tên để kéo bản đồ (giữ để kéo liên tục; bản đồ thôi bám theo, hiện `free`). `Sym` + `T` (`+`) để phóng to, `Sym` + `R` (`-`) để thu nhỏ. `C` chuyển vòng giữa cả hai / theo máy / theo sonde, hoặc bám theo lại sau khi kéo. `V` đổi kiểu đơn giản / chi tiết. Khi chưa có vị trí nào: lấy tâm ở `map_lat` / `map_lon` |
+| `5` Map | Tile bản đồ, vị trí máy, sonde, đường bay, điểm rơi. Phím mũi tên để kéo bản đồ (giữ để kéo liên tục; bản đồ thôi bám theo, hiện `free`). `Sym` + `T` (`+`) để phóng to, `Sym` + `R` (`-`) để thu nhỏ (trên bàn phím bất kỳ, `-` thu nhỏ còn `=` hoặc `+` phóng to). `C` chuyển vòng giữa cả hai / theo máy / theo sonde, hoặc bám theo lại sau khi kéo. `V` đổi kiểu đơn giản / chi tiết. Khi chưa có vị trí nào: lấy tâm ở `map_lat` / `map_lon` |
 | `6` Graph | `Left` / `Right` để đổi trang: Skew-T log-P, độ cao và tốc độ đứng theo thời gian |
 | `7` Radio | Phổ kèm âm thanh của tần số đang chỉnh. `Left` / `Right` ±10 kHz, `Up` / `Down` ±100 kHz (giữ để chỉnh liên tục). `Enter` để giải mã tại đó. `S` để Scan, `Esc` để quay lại. `D` đổi chế độ (NFM / AM / USB / LSB / WFM), `B` đổi độ rộng kênh |
 | `8` Info | `K` để hiệu chỉnh la bàn (xoay máy một vòng sang phải, nghiêng máy về trước, sau, trái, phải, rồi hướng máy về phía Bắc và bấm `Enter`; lưu vào `<data_dir>/compass.conf`). `Left` / `Right` để chuyển trang: 1/3 sonde, thu sóng, thiết bị, điểm rơi; 2/3 số liệu chi tiết (toạ độ, hướng, góc cần rẽ, góc ngẩng, tốc độ, nhiệt độ, độ ẩm, áp suất, vị trí máy); 3/3 SondeHub: `U` bật / tắt upload, `C` bật / tắt chase car, `E` nhập callsign (xem [SondeHub](#sondehub)) |
@@ -235,7 +235,7 @@ Tài liệu kỹ thuật viết bằng tiếng Anh:
 
 ## Tình trạng test
 
-`tests/test_core.c`: 4582 phép kiểm, 0 lỗi trên Debian 13 (GCC 14.2). CI chạy test lõi trên Ubuntu và build gói arm64
+`tests/test_core.c`: 4583 phép kiểm, 0 lỗi trên Debian 13 (GCC 14.2). CI chạy test lõi trên Ubuntu và build gói arm64
 native trên Debian 13. Một `librtlsdr` giả, một `libhackrf` giả và một bộ giải mã giả chạy trọn quy trình quét và giải mã mà không cần
 dongle. Chi tiết và số đo trên máy thật: [hướng dẫn deploy](docs/deployment-guide.md#tests).
 

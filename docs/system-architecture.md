@@ -22,7 +22,7 @@ The core (`sc_core`) has no LVGL dependency and is unit-tested on any Linux host
 
 | File | Lines | Responsibility |
 |---|---|---|
-| `src/sc.h` | 620 | The only public header: config, parsers, DSP, SDR, scan, app state and every module API |
+| `src/sc.h` | 622 | The only public header: config, parsers, DSP, SDR, scan, app state and every module API |
 | `src/main.c` | 92 | Entry point, signal handling, main loop, LVGL setup, hold-Esc quit |
 | `src/app.c` | 654 | State machine (`ST_IDLE`, `ST_SCAN`, `ST_LISTEN`, `ST_DECODE`), receiver ownership, decoder pipeline, sweep, Scan hunt, frame handling, CSV and auto_rx logs |
 | `src/base.c` | 454 | `sc_now`, config parser and defaults (including the SondeHub keys), callsign cleaning, line reader, child process groups, flat-JSON field extraction |
@@ -42,14 +42,14 @@ The core (`sc_core`) has no LVGL dependency and is unit-tested on any Linux host
 | `src/keys.c` | 102 | Keyboard from evdev (`/dev/input/event*`), Sym symbol keys, every letter (for typing), held-arrow repeat |
 | `src/ui.c` | 319 | UI state, overlays (frequency entry, callsign entry, burst alert, no SDR), LVGL draw callback, key dispatch (`ui_key`) |
 | `src/ui_draw.c` | 254 | Drawing primitives (line, rectangle, label), top and nav bars, battery |
-| `src/ui_track.c` | 223 | Track screen and compass |
+| `src/ui_track.c` | 227 | Track screen and compass |
 | `src/ui_map.c` | 290 | Map screen, decoded tile cache, pan, zoom, follow, style |
 | `src/ui_graph.c` | 168 | Skew-T and flight profile |
 | `src/ui_radio.c` | 159 | Band overview, tuned spectrum, listening, decoding |
-| `src/ui_info.c` | 240 | Info screens 1/3 to 3/3 (3/3 is SondeHub) and compass calibration |
+| `src/ui_info.c` | 241 | Info screens 1/3 to 3/3 (3/3 is SondeHub) and compass calibration |
 | `src/ui_priv.h` | 81 | Colours, shared UI state and prototypes for the UI files |
 | `src/ui.h` | 16 | UI entry points used by `main.c` |
-| `tools/render.c` | 226 | Headless build of the real UI for screenshots (`SC_RENDER`) |
+| `tools/render.c` | 242 | Headless build of the real UI for screenshots (`SC_RENDER`) |
 
 The UI is one file per screen (see [code standards](./code-standards.md#file-size)).
 
@@ -103,8 +103,8 @@ behind are reaped by the app (`reap_group`) instead of becoming zombies under th
 The app ignores `SIGPIPE`; its `sh -c` children get it back at its default, with no signals blocked
 (`sc_child_setup`), so a decoder stage whose reader died ends too and the app sees the pipeline exit.
 
-The main loop never waits on the receiver: one `app_poll` processes at most about 160 ms of IQ, so a core that
-falls behind the stream (throttled on battery) loses samples, counted by the ring, instead of freezing the UI.
+The main loop never waits on the receiver: one `app_poll` reads at most 8 × 64 KiB of decoder IQ (about 170 ms at
+1.536 MS/s), so a core that falls behind the stream (throttled on battery) loses samples, counted by the ring, instead of freezing the UI.
 
 ## Receiver ownership and states
 

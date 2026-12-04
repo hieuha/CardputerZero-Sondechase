@@ -99,7 +99,7 @@ To build the package yourself (on the device or cross-compiled), see [deployment
 | Key | Function |
 |---|---|
 | `4` Track | HUD compass and the distance to the sonde, with which way to go in words (`Bear right, East`, `Straight ahead`), its height and drift, the elevation to point an antenna at (`Elevation 37° above the horizon`, hidden once it has landed), and the predicted landing point with the time left (`in 7:38`, from an hour `in 1h52`). The ring and the `Go` line turn green while the arrow is within 15° of straight ahead. If GPS drops out, distance and direction come from the device's last fix (yellow, `from last GPS`). Sonde without a GPS fix: serial, frame and battery. Each frame ticks and blinks the red LED |
-| `5` Map | Tiles, device position, sonde, flight track, landing point. Arrow keys pan (hold to keep moving; the map stops following, `free`). `Sym` + `T` (`+`) zooms in, `Sym` + `R` (`-`) zooms out. `C` cycles both / device / sonde, or follows again after panning. `V` switches simple / detailed style. With no position yet: centred on `map_lat` / `map_lon` |
+| `5` Map | Tiles, device position, sonde, flight track, landing point. Arrow keys pan (hold to keep moving; the map stops following, `free`). `Sym` + `T` (`+`) zooms in, `Sym` + `R` (`-`) zooms out (on any keyboard `-` zooms out, `=` and `+` zoom in). `C` cycles both / device / sonde, or follows again after panning. `V` switches simple / detailed style. With no position yet: centred on `map_lat` / `map_lon` |
 | `6` Graph | `Left` / `Right` switch page: Skew-T log-P, altitude and vertical speed over time |
 | `7` Radio | Spectrum with the tuned frequency's audio. `Left` / `Right` ±10 kHz, `Up` / `Down` ±100 kHz (hold to keep tuning). `Enter` decodes here. `S` Scan, `Esc` goes back. `D` mode (NFM / AM / USB / LSB / WFM), `B` channel width |
 | `8` Info | `K` calibrates the compass (turn a full circle to the right, lean the device forward, back, left and right, then point north and press `Enter`; saved to `<data_dir>/compass.conf`). `Left` / `Right` switch page: 1/3 sonde, reception, device, landing point; 2/3 exact numbers (coordinates, bearing, turn and elevation angles, speeds, temperature, humidity, pressure, device position); 3/3 SondeHub: `U` upload on / off, `C` chase car on / off, `E` callsign (see [SondeHub](#sondehub)) |
@@ -234,7 +234,7 @@ Config keys and device checks: [deployment guide](docs/deployment-guide.md#sonde
 
 ## Test status
 
-`tests/test_core.c`: 4582 checks, 0 failed on Debian 13 (GCC 14.2). CI runs the core tests on Ubuntu and the native
+`tests/test_core.c`: 4583 checks, 0 failed on Debian 13 (GCC 14.2). CI runs the core tests on Ubuntu and the native
 arm64 package build on Debian 13. A fake `librtlsdr`, a fake `libhackrf` and a fake decoder run scanning and decoding
 end to end without a dongle. Details and the device measurements: [deployment guide](docs/deployment-guide.md#tests).
 

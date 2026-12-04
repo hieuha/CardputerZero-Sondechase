@@ -140,7 +140,7 @@ static const char *turn_words(double rel, uint32_t *col)
 }
 
 /* Track with a sonde position and a device position: distance, which way to go, height and drift in plain
- * words (the exact numbers are on Info 2/2). last = the device position is its last GPS fix, not a current one. */
+ * words (the exact numbers are on Info 2/3). last = the device position is its last GPS fix, not a current one. */
 static void track_panel(double dist, double brg, int last)
 {
     const sonde_t *s = &A->sonde;

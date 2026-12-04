@@ -525,7 +525,7 @@ static void sweep_poll(app_t *a)
     int i, reads = 0;
     for (;;) {
         size_t k;
-        if (++reads > 64) break; /* at most ~160 ms of IQ per call: the UI runs even if the CPU falls behind */
+        if (++reads > 64) break; /* a bounded number of reads per call: the UI runs even if the CPU falls behind */
         if (w->skip) {
             if (!(k = sdr_read(w->sdr, junk, w->skip < sizeof junk ? w->skip : sizeof junk))) break;
             w->skip -= k;

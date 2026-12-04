@@ -1,6 +1,6 @@
 # Code Standards
 
-Last updated: 2026-11-21 (version 0.8.0). Describes the conventions the code already follows, so new code matches.
+Last updated: 2026-12-04 (version 0.9.0). Describes the conventions the code already follows, so new code matches.
 
 ## Contents
 - [Language and build](#language-and-build)

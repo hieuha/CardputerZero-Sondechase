@@ -15,7 +15,7 @@
 Ứng dụng thu, giải mã và bám theo bóng thám không RS41 cho M5Stack CardputerZero (Raspberry Pi CM0, màn hình
 320×170, bàn phím 46 phím), dùng một RTL-SDR (hoặc HackRF) và GPS (không bắt buộc).
 
-Phiên bản 0.8.0. Đã chạy trên CardputerZero thật với RTL-SDR Blog V4: phần quét và giải mã đã được kiểm với hai quả
+Phiên bản 0.9.0. Đã chạy trên CardputerZero thật với RTL-SDR Blog V4: phần quét và giải mã đã được kiểm với hai quả
 RS41 đang bay (Y0532351, Y0310371), và GPS trên cap LoRa-1262 đã fix 3D ngoài trời (dùng 15 vệ tinh). Chưa thử đi săn
 sonde ngoài thực địa; xem [Hạn chế đã biết](#hạn-chế-đã-biết).
 
@@ -82,11 +82,11 @@ Chi tiết và cách kiểm tra: [hướng dẫn triển khai](docs/deployment-g
 
 ## Cài đặt
 
-Tải `sondechase_0.8.0-rev1_arm64.deb` từ [bản release mới nhất](https://github.com/hieuha/CardputerZero-Sondechase/releases/latest),
+Tải `sondechase_0.9.0-rev1_arm64.deb` từ [bản release mới nhất](https://github.com/hieuha/CardputerZero-Sondechase/releases/latest),
 chép vào máy rồi cài:
 
 ```sh
-sudo apt install --no-install-recommends ./sondechase_0.8.0-rev1_arm64.deb
+sudo apt install --no-install-recommends ./sondechase_0.9.0-rev1_arm64.deb
 ```
 
 Mở **SondeChase** từ APPLaunch. Gói cài đã kèm sẵn bộ giải mã RS41 (`fsk_demod` và `rs41mod`, lấy từ
@@ -254,8 +254,9 @@ dongle. Chi tiết và số đo trên máy thật: [hướng dẫn deploy](docs/
   ẩm và đường tỉ lệ hỗn hợp.
 - Dự đoán điểm rơi khi bóng đang lên phụ thuộc vào `burst_alt` giả định.
 - Lịch sử chuyến bay không được khôi phục sau khi mở lại app.
-- SondeHub từ chối mọi frame (`HTTP 202 This software is unknown to us`, thấy từ máy ngày 21/11/2026) cho tới khi tên
-  phần mềm `SondeChase` được đăng ký với nhóm Project Horus. Xem [roadmap](docs/project-roadmap.md#known-gaps).
+- SondeHub: nhóm Project Horus đã chấp nhận tên phần mềm `SondeChase` ngày 04/12/2026, sau hai chuyến bay thật có
+  frame khớp với radiosonde_auto_rx ở cùng trạm. Chưa kiểm việc upload được lưu với một sonde đang bay, và chưa kiểm
+  chase car trên server. Xem [roadmap](docs/project-roadmap.md#known-gaps).
 - Chưa kiểm ngoài thực địa: đi săn bằng GPS, beeper, phát hiện nổ và điểm rơi trên một chuyến bay thật. Danh sách đầy đủ trong
   [roadmap](docs/project-roadmap.md#known-gaps).
 

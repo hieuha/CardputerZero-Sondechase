@@ -1,6 +1,6 @@
 # Project Overview and PDR
 
-Last updated: 2026-11-21 (version 0.8.0).
+Last updated: 2026-12-04 (version 0.9.0).
 
 ## Contents
 - [Overview](#overview)
@@ -139,7 +139,7 @@ A release is accepted when all of these hold:
 
 ## Status
 
-- Version 0.8.0 (tag `v0.8.0`, GitHub release published, in the CardputerZero store).
+- Version 0.9.0 (tag `v0.9.0`, GitHub release published, in the CardputerZero store).
 - Tested on hardware: scanning and decoding with live RS41s (Y0532351, Y0310371), display, keyboard, PipeWire audio, magnetometer
   node, OSM tile download. GPS fix with the LoRa-1262 cap. Not yet tested in the field: chasing with GPS, the beeper, burst
   detection and landing on a real flight. Full list in the [roadmap](./project-roadmap.md#known-gaps).

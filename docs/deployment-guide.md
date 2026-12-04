@@ -1,6 +1,6 @@
 # Deployment Guide
 
-Last updated: 2026-11-21 (version 0.8.0).
+Last updated: 2026-12-04 (version 0.9.0).
 
 Covers building the CardputerZero `.deb`, running the tests, installing and configuring the app on the device, and
 the release steps. Commands are taken from `CMakePresets.json`, `.github/workflows/` and the CMake files in `cmake/`.
@@ -32,7 +32,7 @@ the release steps. Commands are taken from `CMakePresets.json`, `.github/workflo
 | `render` | Headless screenshot tool (`SC_RENDER=ON`) | `render-rel` | none |
 
 Workflow presets: `cp0-native-package` (configure, build, package on the device) and `cp0-cross-package`.
-Package output goes to `dist/`, named `sondechase_<version>-rev1_arm64.deb` (for example `sondechase_0.8.0-rev1_arm64.deb`).
+Package output goes to `dist/`, named `sondechase_<version>-rev1_arm64.deb` (for example `sondechase_0.9.0-rev1_arm64.deb`).
 
 Options in `CMakeLists.txt`:
 
@@ -49,7 +49,7 @@ Requires Debian 13 arm64 on the CardputerZero (or any aarch64 Debian 13 host):
 ```sh
 sudo apt install cmake ninja-build build-essential git
 cmake --workflow --preset cp0-native-package
-sudo apt install --no-install-recommends ./dist/sondechase_0.8.0-rev1_arm64.deb
+sudo apt install --no-install-recommends ./dist/sondechase_0.9.0-rev1_arm64.deb
 ```
 
 The first build fetches LVGL v9.5.0 (git) and the `radiosonde_auto_rx` v1.9.0 release tarball (SHA-256 pinned in
@@ -95,7 +95,7 @@ Notes:
 ## Install and run
 
 ```sh
-sudo apt install --no-install-recommends ./sondechase_0.8.0-rev1_arm64.deb
+sudo apt install --no-install-recommends ./sondechase_0.9.0-rev1_arm64.deb
 ```
 
 Installed files:
@@ -267,9 +267,9 @@ Run these on the device, in order:
 |---|---|---|
 | 1 | `command -v curl gzip` | Two paths |
 | 2 | `timedatectl` | `System clock synchronized: yes` |
-| 3 | Set `sondehub_dev = 1` in `/etc/sondechase.conf`, then on Info 3/3 set a callsign (`E`) and turn upload on (`U`). Decode an RS41 with a GPS fix | The Server line shows `DEV (not stored)` (`DEV, chase live` once chase is on: `/listeners` has no dev flag). Within about `sondehub_rate_s` s the Frames box shows `OK n s ago` and `n sent`. Until `SondeChase` is registered the server answers `HTTP 202 This software is unknown to us` instead |
+| 3 | Set `sondehub_dev = 1` in `/etc/sondechase.conf`, then on Info 3/3 set a callsign (`E`) and turn upload on (`U`). Decode an RS41 with a GPS fix | The Server line shows `DEV (not stored)` (`DEV, chase live` once chase is on: `/listeners` has no dev flag). Within about `sondehub_rate_s` s the Frames box shows `HTTP 202 All checks passed however payload contained dev flag …`: that is the server's answer to a good dev batch (it never answers 200 to one, so the app does not show `OK` here). Any other message names the check that failed |
 | 4 | Turn chase on (`C`) with a GPS fix outdoors | Chase car shows `OK n s ago`. From another machine: `curl 'https://api.v2.sondehub.org/listeners/telemetry?uploader_callsign=<CS>_chase&duration=1h'` lists the device's positions |
-| 5 | Only after the software name `SondeChase` is registered with the Project Horus team (see [roadmap](./project-roadmap.md#known-gaps)): remove `sondehub_dev`, and check the sonde at `https://sondehub.org/<serial>` | The frames are stored and shown on the map |
+| 5 | Remove `sondehub_dev`, decode a flying sonde, and check it at `https://sondehub.org/<serial>` (the server has accepted the software name `SondeChase` since 2026-12-04) | The frames are stored and shown on the map |
 
 Check 3 proves the request and the server reply. Check 5 is the first live (stored) upload.
 
@@ -284,6 +284,16 @@ Result 2026-11-22 (live, sonde Y0332116, no `sondehub_dev`): 934 frames of the d
 uploaded by radiosonde_auto_rx 1.8.2 at the same station (533 frame numbers in common): `datetime` identical on every
 frame, `time_received` within −0.22 to +0.03 s, altitude within 5 cm. `datetime` runs 15.8–16.0 s ahead of
 `time_received`, as in auto_rx: the sonde's GPS time is 18 s ahead of UTC and a frame arrives about 2 s late.
+
+Result 2026-12-03 (live, sonde Y0332005, no `sondehub_dev`, version 0.8.0 build): 4505 frames from 3462 m on the
+ascent through the burst at 35 881 m down to 1034 m (11:57:18–13:42:24Z); the server still answered HTTP 202 (not
+registered). Against radiosonde_auto_rx 1.9.0 at the same station (2267 frame numbers in common): `datetime`, latitude
+and longitude identical on every frame, `time_received` within 0.29 s, altitude within 5 cm.
+
+Result 2026-12-04: the Project Horus team answered that the data looks good and that `SondeChase` goes on the allowed
+list. One frame of Y0332005 sent again with `dev: true` from a desktop got HTTP 202 *"All checks passed however
+payload contained dev flag so will not be uploaded to the database"*, with `software_version` 0.8.0 and 0.9.0 alike.
+Checks 4 and 5 (the chase car, and a stored upload of a flying sonde) are still open.
 
 To keep a copy of every request body for such a comparison, put the default `sondehub_cmd` behind `tee` in
 `/etc/sondechase.conf` (not in `sondehub.conf`, which the app rewrites):
@@ -324,7 +334,7 @@ cmake --build build/render -j
 
 ## Release procedure
 
-Steps used for 0.4.0 to 0.8.0. Keep the version identical in all places; the CMake configure step fails if
+Steps used for 0.4.0 to 0.9.0. Keep the version identical in all places; the CMake configure step fails if
 `CMakeLists.txt` and `app-builder.json` differ.
 
 1. Set the version in `CMakeLists.txt` (`project(sondechase VERSION x.y.z ...)`) and in `app-builder.json`

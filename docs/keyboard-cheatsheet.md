@@ -1,6 +1,6 @@
 # SondeChase keyboard cheatsheet
 
-Every key the app reacts to, screen by screen (version 0.8.0). Keys are not case sensitive. A letter with no action on
+Every key the app reacts to, screen by screen (version 0.9.0). Keys are not case sensitive. A letter with no action on
 the screen shown does nothing.
 
 `Sym` works like `Shift`: hold it and press the key with the symbol (`-` on `R`, `+` on `T`). The same key without
